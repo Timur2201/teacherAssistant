@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ИИ‑помощник преподавателя</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .hero {
+            background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+            color: white;
+            padding: 60px 0;
+        }
+        .feature-card {
+            transition: transform 0.2s, box-shadow 0.2s;
+            height: 100%;
+        }
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container">
+        <a class="navbar-brand" href="/">🤖 ИИ‑помощник</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link active" href="/">Главная</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/generate-test">Генератор тестов</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/generate-lecture">Генератор лекций</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/analyze-code">Анализатор кода</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/ask">База знаний</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="hero text-center">
+    <div class="container">
+        <h1 class="display-5 fw-bold">🤖 ИИ‑помощник преподавателя</h1>
+        <p class="lead mt-3">Кафедра информационно‑коммуникационных технологий</p>
+        <p class="text-white-50">Powered by LangChain4j + Groq (Llama 3.3)</p>
+    </div>
+</div>
+
+<div class="container mt-5 mb-5">
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card feature-card shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="feature-icon">📝</div>
+                    <h5 class="card-title">Генератор тестов</h5>
+                    <p class="card-text text-muted">
+                        Автоматически создаёт тестовые вопросы с вариантами ответов по любой теме.
+                        Выберите тему, количество вопросов и уровень сложности.
+                    </p>
+                    <a href="/generate-test" class="btn btn-primary mt-2">Открыть</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card feature-card shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="feature-icon">📘</div>
+                    <h5 class="card-title">Генератор лекций</h5>
+                    <p class="card-text text-muted">
+                        Сформирует структуру лекции, цели, примеры и вопросы для самопроверки.
+                    </p>
+                    <a href="/generate-lecture" class="btn btn-primary mt-2">Открыть</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card feature-card shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="feature-icon">💻</div>
+                    <h5 class="card-title">Анализатор кода</h5>
+                    <p class="card-text text-muted">
+                        Проверяет код студентов на ошибки, стиль и сложность.
+                        Выставляет оценку и даёт рекомендации.
+                    </p>
+                    <a href="/analyze-code" class="btn btn-primary mt-2">Открыть</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card feature-card shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="feature-icon">📚</div>
+                    <h5 class="card-title">База знаний</h5>
+                    <p class="card-text text-muted">
+                        Задайте вопрос — ИИ найдёт ответ в документах кафедры.
+                        Используется RAG для точных ответов.
+                    </p>
+                    <a href="/ask" class="btn btn-primary mt-2">Открыть</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

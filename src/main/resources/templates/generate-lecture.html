@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Генератор лекций - ИИ-помощник</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .result-box {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 25px;
+            margin-top: 30px;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container">
+        <a class="navbar-brand" href="/">🤖 ИИ-помощник</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="/">Главная</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/generate-test">Генератор тестов</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="/generate-lecture">Генератор лекций</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/ask">База знаний</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="h5 mb-0">📘 Генератор лекций</h2>
+                </div>
+                <div class="card-body">
+                    <form id="lectureForm" action="/generate-lecture" method="post">
+                        <div class="mb-3">
+                            <label for="topic" class="form-label">Тема лекции</label>
+                            <input type="text" class="form-control" id="topic" name="topic"
+                                   required placeholder="Например: Основы Java, Машинное обучение"
+                                   th:value="${topic}">
+                            <div class="form-text">Введите тему для генерации лекции</div>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary flex-grow-1" id="submitBtn">
+                                Сгенерировать
+                            </button>
+                            <a href="/" class="btn btn-outline-secondary">Назад</a>
+                        </div>
+                    </form>
+
+                    <div class="loading" id="loading">
+                        <div class="loading-spinner"></div>
+                        <p class="text-muted">Генерация лекции... Это может занять несколько секунд</p>
+                    </div>
+
+                    <div th:if="${error}" class="alert alert-danger mt-3" th:text="${error}"></div>
+
+                    <div th:if="${lecture}" class="result-box" id="result">
+                        <h3 class="h6 mb-3">Сгенерированная лекция:</h3>
+                        <div th:text="${lecture}"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('lectureForm').addEventListener('submit', function() {
+        document.getElementById('submitBtn').disabled = true;
+        document.getElementById('submitBtn').innerHTML = 'Генерация...';
+        document.getElementById('loading').style.display = 'block';
+        if (document.getElementById('result')) {
+            document.getElementById('result').style.display = 'none';
+        }
+    });
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

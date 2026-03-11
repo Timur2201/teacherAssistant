@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Генератор тестов - ИИ-помощник</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .result-box {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 25px;
+            margin-top: 30px;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .difficulty-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: normal;
+        }
+        .difficulty-easy { background-color: #d4edda; color: #155724; }
+        .difficulty-medium { background-color: #fff3cd; color: #856404; }
+        .difficulty-hard { background-color: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container">
+        <a class="navbar-brand" href="/">🤖 ИИ-помощник</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="/">Главная</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="/generate-test">Генератор тестов</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/analyze-code">Анализатор кода</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/ask">База знаний</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="h5 mb-0">📝 Генератор тестовых заданий</h2>
+                </div>
+                <div class="card-body">
+                    <form id="testForm" action="/generate-test" method="post">
+                        <div class="mb-3">
+                            <label for="topic" class="form-label">Тема</label>
+                            <input type="text" class="form-control" id="topic" name="topic"
+                                   required placeholder="Например: Java Collections, Machine Learning, SQL"
+                                   th:value="${topic}">
+                            <div class="form-text">Введите тему для генерации вопросов</div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="count" class="form-label">Количество вопросов</label>
+                                <input type="number" class="form-control" id="count" name="count"
+                                       min="1" max="20" value="5" required th:value="${count}">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="difficulty" class="form-label">Сложность</label>
+                                <select class="form-select" id="difficulty" name="difficulty">
+                                    <option value="easy" th:selected="${difficulty == 'easy'}">Легкая</option>
+                                    <option value="medium" th:selected="${difficulty == 'medium'}">Средняя</option>
+                                    <option value="hard" th:selected="${difficulty == 'hard'}">Сложная</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary flex-grow-1" id="submitBtn">
+                                Сгенерировать
+                            </button>
+                            <a href="/" class="btn btn-outline-secondary">Назад</a>
+                        </div>
+                    </form>
+
+                    <!-- Индикатор загрузки -->
+                    <div class="loading" id="loading">
+                        <div class="loading-spinner"></div>
+                        <p class="text-muted">Генерация вопросов... Это может занять несколько секунд</p>
+                    </div>
+
+                    <!-- Результат -->
+                    <div th:if="${result}" class="result-box" id="result">
+                        <h3 class="h6 mb-3">Результат генерации:</h3>
+                        <div class="mb-3">
+                            <span class="badge bg-secondary">Тема: <span th:text="${topic}"></span></span>
+                            <span class="badge bg-secondary ms-2">Вопросов: <span th:text="${count}"></span></span>
+                            <span th:if="${difficulty}" class="difficulty-badge ms-2"
+                                  th:classappend="'difficulty-' + ${difficulty}">
+                                    Сложность: <span th:text="${difficulty == 'easy' ? 'Легкая' :
+                                                              (difficulty == 'medium' ? 'Средняя' : 'Сложная')}"></span>
+                                </span>
+                        </div>
+                        <hr>
+                        <div th:text="${result}" style="font-family: monospace;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('testForm').addEventListener('submit', function(e) {
+        document.getElementById('submitBtn').disabled = true;
+        document.getElementById('submitBtn').innerHTML = 'Генерация...';
+        document.getElementById('loading').style.display = 'block';
+        if (document.getElementById('result')) {
+            document.getElementById('result').style.display = 'none';
+        }
+    });
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
