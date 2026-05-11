@@ -1,0 +1,17 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: teacher_assistant_db
+
+    environment:
+      POSTGRES_DB: teacher_assistant
+      POSTGRES_USER: "postgres"
+      POSTGRES_PASSWORD: "postgres"
+
+    ports:
+      - "5434:5432"
+    volumes:
+      - teacher_assistant_pgdata:/var/lib/postgresql/data
+
+volumes:
+  teacher_assistant_pgdata:

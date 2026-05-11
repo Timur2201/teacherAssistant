@@ -12,7 +12,14 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import java.time.Duration;
-
+// docker compose up -d
+// Параметры по умолчанию:
+// DB: teacher_assistant
+// user: postgres
+// pass: postgres
+// host: localhost:5434
+//
+// mvn clean spring-boot:run
 
 @Configuration
 public class AgentConfig {

@@ -1,0 +1,27 @@
+﻿spring:
+  application:
+    name: teacher-assistant
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:5434/teacher_assistant
+    username: postgres
+    password: postgres
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+
+server:
+  port: 8080
+
+app:
+  groq:
+    api-key: ${GROQ_API_KEY}
+    base-url: https://api.groq.com/openai/v1
+    model-name: llama-3.3-70b-versatile
+  knowledge-base-path: knowledge-base
+
+logging:
+  level:
+    kz.ku.assistant: DEBUG
+    dev.langchain4j: INFO

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ‑панель</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f3f0ea;
+            --ink: #0f172a;
+            --muted: #64748b;
+            --brand: #0ea5a4;
+            --card: #ffffff;
+            --stroke: #e2e8f0;
+            --shadow: 0 20px 50px rgba(15, 23, 42, 0.12);
+        }
+        body {
+            font-family: "Source Serif 4", serif;
+            color: var(--ink);
+            background:
+                radial-gradient(1200px 600px at 10% -10%, #e0f2fe 0%, transparent 60%),
+                radial-gradient(900px 500px at 100% 0%, #ffe4e6 0%, transparent 55%),
+                radial-gradient(700px 400px at 20% 80%, #fef3c7 0%, transparent 55%),
+                var(--bg);
+        }
+        h1, h2, h3, h4, h5, h6, .nav-brand {
+            font-family: "Sora", sans-serif;
+        }
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.7);
+        }
+        .nav-brand { font-weight: 700; letter-spacing: -0.02em; }
+        .page-card {
+            background: var(--card);
+            border: 1px solid var(--stroke);
+            border-radius: 20px;
+            padding: 22px;
+            box-shadow: var(--shadow);
+        }
+        .data-table {
+            font-size: 0.92rem;
+        }
+        .muted { color: var(--muted); }
+        .badge-soft {
+            background: #e2e8f0;
+            color: #334155;
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg glass-nav sticky-top">
+    <div class="container">
+        <a class="navbar-brand nav-brand" href="/">ИИ‑помощник</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+                <li class="nav-item"><a class="nav-link" href="/generate-test">Тесты</a></li>
+                <li class="nav-item"><a class="nav-link" href="/generate-lecture">Лекции</a></li>
+                <li class="nav-item"><a class="nav-link" href="/analyze-code">Код</a></li>
+                <li class="nav-item"><a class="nav-link" href="/ask">База знаний</a></li>
+                <li class="nav-item"><a class="nav-link active" href="/admin">Админ</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container my-5">
+    <div class="page-card mb-4">
+        <h2 class="h4 mb-2">Админ‑панель</h2>
+        <p class="muted mb-0">Последние 50 записей по каждому разделу.</p>
+    </div>
+
+    <div class="page-card mb-4">
+        <h3 class="h6 mb-3">Фильтры и поиск</h3>
+        <form action="/admin" method="get" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">Тесты</label>
+                <input type="text" class="form-control" name="testQuery" placeholder="По теме"
+                       th:value="${testQuery}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Лекции</label>
+                <input type="text" class="form-control" name="lectureQuery" placeholder="По теме"
+                       th:value="${lectureQuery}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Вопросы</label>
+                <input type="text" class="form-control" name="askQuery" placeholder="Текст/ответ"
+                       th:value="${askQuery}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Код</label>
+                <input type="text" class="form-control" name="codeQuery" placeholder="Файл/язык"
+                       th:value="${codeQuery}">
+            </div>
+            <div class="col-12 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Применить</button>
+                <a href="/admin" class="btn btn-outline-secondary">Сбросить</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="page-card mb-4">
+        <h3 class="h5 mb-3">Генерации тестов</h3>
+        <div class="table-responsive">
+            <table class="table table-sm data-table">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Тема</th>
+                    <th>Вопросов</th>
+                    <th>Сложность</th>
+                    <th>Создано</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="t : ${tests}">
+                    <td th:text="${t.id}"></td>
+                    <td th:text="${t.topic}"></td>
+                    <td th:text="${t.count}"></td>
+                    <td><span class="badge badge-soft" th:text="${t.difficulty}"></span></td>
+                    <td th:text="${#temporals.format(t.createdAt, 'dd.MM.yyyy HH:mm')}"></td>
+                </tr>
+                <tr th:if="${tests == null or tests.isEmpty()}">
+                    <td colspan="5" class="muted">Пока нет данных.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="page-card mb-4">
+        <h3 class="h5 mb-3">Генерации лекций</h3>
+        <div class="table-responsive">
+            <table class="table table-sm data-table">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Тема</th>
+                    <th>Создано</th>
+                    <th>Превью</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="l : ${lectures}">
+                    <td th:text="${l.id}"></td>
+                    <td th:text="${l.topic}"></td>
+                    <td th:text="${#temporals.format(l.createdAt, 'dd.MM.yyyy HH:mm')}"></td>
+                    <td th:text="${#strings.abbreviate(l.lectureText, 80)}"></td>
+                </tr>
+                <tr th:if="${lectures == null or lectures.isEmpty()}">
+                    <td colspan="4" class="muted">Пока нет данных.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="page-card mb-4">
+        <h3 class="h5 mb-3">Вопросы и ответы</h3>
+        <div class="table-responsive">
+            <table class="table table-sm data-table">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Вопрос</th>
+                    <th>Ответ</th>
+                    <th>Создано</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="a : ${asks}">
+                    <td th:text="${a.id}"></td>
+                    <td th:text="${#strings.abbreviate(a.question, 80)}"></td>
+                    <td th:text="${#strings.abbreviate(a.answer, 80)}"></td>
+                    <td th:text="${#temporals.format(a.createdAt, 'dd.MM.yyyy HH:mm')}"></td>
+                </tr>
+                <tr th:if="${asks == null or asks.isEmpty()}">
+                    <td colspan="4" class="muted">Пока нет данных.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="page-card">
+        <h3 class="h5 mb-3">Анализ кода</h3>
+        <div class="table-responsive">
+            <table class="table table-sm data-table">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Файл</th>
+                    <th>Язык</th>
+                    <th>Оценка</th>
+                    <th>Синт.</th>
+                    <th>Стиль</th>
+                    <th>Сложн.</th>
+                    <th>Создано</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${analyses}">
+                    <td th:text="${c.id}"></td>
+                    <td th:text="${c.fileName}"></td>
+                    <td th:text="${c.language}"></td>
+                    <td th:text="${c.score}"></td>
+                    <td th:text="${c.syntaxIssueCount}"></td>
+                    <td th:text="${c.styleIssueCount}"></td>
+                    <td th:text="${c.cyclomaticComplexity}"></td>
+                    <td th:text="${#temporals.format(c.createdAt, 'dd.MM.yyyy HH:mm')}"></td>
+                </tr>
+                <tr th:if="${analyses == null or analyses.isEmpty()}">
+                    <td colspan="8" class="muted">Пока нет данных.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

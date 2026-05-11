@@ -1,122 +1,215 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ИИ‑помощник преподавателя</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
+        :root {
+            --bg: #f3f0ea;
+            --ink: #0f172a;
+            --muted: #64748b;
+            --brand: #0ea5a4;
+            --accent: #f97316;
+            --card: #ffffff;
+            --stroke: #e2e8f0;
+            --shadow: 0 20px 50px rgba(15, 23, 42, 0.12);
+        }
+        body {
+            font-family: "Source Serif 4", serif;
+            color: var(--ink);
+            background:
+                radial-gradient(1200px 600px at 10% -10%, #e0f2fe 0%, transparent 60%),
+                radial-gradient(900px 500px at 100% 0%, #ffe4e6 0%, transparent 55%),
+                radial-gradient(700px 400px at 20% 80%, #fef3c7 0%, transparent 55%),
+                var(--bg);
+        }
+        h1, h2, h3, h4, h5, h6, .nav-brand {
+            font-family: "Sora", sans-serif;
+        }
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.7);
+        }
+        .nav-brand {
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
         .hero {
-            background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+            padding: 80px 0 30px;
+        }
+        .hero-card {
+            background: linear-gradient(135deg, #0ea5a4 0%, #0891b2 50%, #0f766e 100%);
             color: white;
-            padding: 60px 0;
+            border-radius: 24px;
+            padding: 36px;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-card::after {
+            content: "";
+            position: absolute;
+            width: 240px;
+            height: 240px;
+            right: -60px;
+            top: -60px;
+            background: rgba(255, 255, 255, 0.18);
+            border-radius: 999px;
+        }
+        .hero-sub {
+            color: rgba(255, 255, 255, 0.85);
+        }
+        .section-title {
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+            color: var(--muted);
         }
         .feature-card {
-            transition: transform 0.2s, box-shadow 0.2s;
+            background: var(--card);
+            border: 1px solid var(--stroke);
+            border-radius: 18px;
+            padding: 22px;
             height: 100%;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
         .feature-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            transform: translateY(-6px);
+            box-shadow: var(--shadow);
         }
         .feature-icon {
-            font-size: 3rem;
-            margin-bottom: 15px;
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #f1f5f9;
+            font-size: 1.4rem;
+            margin-bottom: 12px;
+        }
+        .btn-brand {
+            background: var(--brand);
+            color: white;
+            border: none;
+            border-radius: 999px;
+            padding: 10px 18px;
+        }
+        .btn-brand:hover {
+            background: #0f766e;
+            color: white;
+        }
+        .btn-ghost {
+            border: 1px solid var(--stroke);
+            border-radius: 999px;
+            padding: 10px 18px;
+        }
+        .footer-note {
+            color: var(--muted);
         }
     </style>
 </head>
 <body>
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+<nav class="navbar navbar-expand-lg glass-nav sticky-top">
     <div class="container">
-        <a class="navbar-brand" href="/">🤖 ИИ‑помощник</a>
+        <a class="navbar-brand nav-brand" href="/">ИИ‑помощник</a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav ms-auto">
-                <li class="nav-item">
-                    <a class="nav-link active" href="/">Главная</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/generate-test">Генератор тестов</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/generate-lecture">Генератор лекций</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/analyze-code">Анализатор кода</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/ask">База знаний</a>
-                </li>
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+                <li class="nav-item"><a class="nav-link" href="/generate-test">Тесты</a></li>
+                <li class="nav-item"><a class="nav-link" href="/generate-lecture">Лекции</a></li>
+                <li class="nav-item"><a class="nav-link" href="/analyze-code">Код</a></li>
+                <li class="nav-item"><a class="nav-link" href="/ask">База знаний</a></li>
+                <li class="nav-item"><a class="nav-link" href="/admin">Админ</a></li>
             </ul>
         </div>
     </div>
 </nav>
 
-<div class="hero text-center">
+<section class="hero">
     <div class="container">
-        <h1 class="display-5 fw-bold">🤖 ИИ‑помощник преподавателя</h1>
-        <p class="lead mt-3">Кафедра информационно‑коммуникационных технологий</p>
-        <p class="text-white-50">Powered by LangChain4j + Groq (Llama 3.3)</p>
+        <div class="hero-card">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <h1 class="display-6 fw-bold mb-3">ИИ‑помощник преподавателя</h1>
+                    <p class="hero-sub mb-4">Кафедра информационно‑коммуникационных технологий. Быстрые тесты, лекции, анализ кода и ответы из базы знаний.</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="/generate-test" class="btn btn-light btn-brand">Начать с тестов</a>
+                        <a href="/generate-lecture" class="btn btn-outline-light btn-ghost">Сгенерировать лекцию</a>
+                    </div>
+                </div>
+                <div class="col-lg-4 mt-4 mt-lg-0">
+                    <div class="p-3 rounded-4 bg-white text-dark shadow-sm">
+                        <div class="section-title mb-2">Сценарии</div>
+                        <div class="d-flex flex-column gap-2">
+                            <div>• Автотесты по теме</div>
+                            <div>• План и конспект лекции</div>
+                            <div>• Проверка кода</div>
+                            <div>• Вопрос‑ответ по базе</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
-</div>
+</section>
 
-<div class="container mt-5 mb-5">
-    <div class="row g-4">
-        <div class="col-md-4">
-            <div class="card feature-card shadow-sm">
-                <div class="card-body text-center p-4">
+<section class="py-4">
+    <div class="container">
+        <div class="section-title mb-3">Инструменты</div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="feature-card">
                     <div class="feature-icon">📝</div>
-                    <h5 class="card-title">Генератор тестов</h5>
-                    <p class="card-text text-muted">
-                        Автоматически создаёт тестовые вопросы с вариантами ответов по любой теме.
-                        Выберите тему, количество вопросов и уровень сложности.
-                    </p>
-                    <a href="/generate-test" class="btn btn-primary mt-2">Открыть</a>
+                    <h5>Генератор тестов</h5>
+                    <p class="text-muted">Автоматически создаёт вопросы с вариантами ответов по любой теме.</p>
+                    <a href="/generate-test" class="btn btn-brand">Открыть</a>
                 </div>
             </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card feature-card shadow-sm">
-                <div class="card-body text-center p-4">
+            <div class="col-md-4">
+                <div class="feature-card">
                     <div class="feature-icon">📘</div>
-                    <h5 class="card-title">Генератор лекций</h5>
-                    <p class="card-text text-muted">
-                        Сформирует структуру лекции, цели, примеры и вопросы для самопроверки.
-                    </p>
-                    <a href="/generate-lecture" class="btn btn-primary mt-2">Открыть</a>
+                    <h5>Генератор лекций</h5>
+                    <p class="text-muted">Структура лекции, цели, примеры и вопросы для самопроверки.</p>
+                    <a href="/generate-lecture" class="btn btn-brand">Открыть</a>
                 </div>
             </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card feature-card shadow-sm">
-                <div class="card-body text-center p-4">
+            <div class="col-md-4">
+                <div class="feature-card">
                     <div class="feature-icon">💻</div>
-                    <h5 class="card-title">Анализатор кода</h5>
-                    <p class="card-text text-muted">
-                        Проверяет код студентов на ошибки, стиль и сложность.
-                        Выставляет оценку и даёт рекомендации.
-                    </p>
-                    <a href="/analyze-code" class="btn btn-primary mt-2">Открыть</a>
+                    <h5>Анализатор кода</h5>
+                    <p class="text-muted">Проверяет стиль, сложность и типовые ошибки студентов.</p>
+                    <a href="/analyze-code" class="btn btn-brand">Открыть</a>
                 </div>
             </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card feature-card shadow-sm">
-                <div class="card-body text-center p-4">
+            <div class="col-md-4">
+                <div class="feature-card">
                     <div class="feature-icon">📚</div>
-                    <h5 class="card-title">База знаний</h5>
-                    <p class="card-text text-muted">
-                        Задайте вопрос — ИИ найдёт ответ в документах кафедры.
-                        Используется RAG для точных ответов.
-                    </p>
-                    <a href="/ask" class="btn btn-primary mt-2">Открыть</a>
+                    <h5>База знаний</h5>
+                    <p class="text-muted">Ответы на вопросы на основе документов кафедры (RAG).</p>
+                    <a href="/ask" class="btn btn-brand">Открыть</a>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">✅</div>
+                    <h5>Критерии оценивания</h5>
+                    <p class="text-muted">Быстро формируйте рубрики и чек‑листы для работ.</p>
+                    <a href="#" class="btn btn-outline-secondary btn-ghost">Скоро</a>
                 </div>
             </div>
         </div>
+        <div class="mt-4 footer-note">Powered by LangChain4j + Groq (Llama 3.3)</div>
     </div>
-</div>
+</section>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>

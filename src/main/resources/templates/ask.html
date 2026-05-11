@@ -1,174 +1,200 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>База знаний - ИИ-помощник</title>
+    <title>База знаний</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
-        .chat-container {
-            max-width: 800px;
-            margin: 0 auto;
+        :root {
+            --bg: #f3f0ea;
+            --ink: #0f172a;
+            --muted: #64748b;
+            --brand: #0ea5a4;
+            --accent: #f97316;
+            --card: #ffffff;
+            --stroke: #e2e8f0;
+            --shadow: 0 20px 50px rgba(15, 23, 42, 0.12);
+        }
+        body {
+            font-family: "Source Serif 4", serif;
+            color: var(--ink);
+            background:
+                radial-gradient(1200px 600px at 10% -10%, #e0f2fe 0%, transparent 60%),
+                radial-gradient(900px 500px at 100% 0%, #ffe4e6 0%, transparent 55%),
+                radial-gradient(700px 400px at 20% 80%, #fef3c7 0%, transparent 55%),
+                var(--bg);
+        }
+        h1, h2, h3, h4, h5, h6, .nav-brand {
+            font-family: "Sora", sans-serif;
+        }
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.7);
+        }
+        .nav-brand { font-weight: 700; letter-spacing: -0.02em; }
+        .page-card {
+            background: var(--card);
+            border: 1px solid var(--stroke);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: var(--shadow);
         }
         .message {
-            margin: 20px 0;
-            padding: 15px 20px;
-            border-radius: 10px;
-            max-width: 80%;
+            margin: 16px 0;
+            padding: 14px 18px;
+            border-radius: 14px;
+            max-width: 85%;
         }
         .user-message {
-            background-color: #007bff;
+            background-color: #0ea5a4;
             color: white;
             margin-left: auto;
-            border-bottom-right-radius: 0;
+            border-bottom-right-radius: 4px;
         }
         .bot-message {
-            background-color: #f1f3f4;
-            color: #202124;
+            background-color: #f8fafc;
+            color: #0f172a;
             margin-right: auto;
-            border-bottom-left-radius: 0;
+            border-bottom-left-radius: 4px;
+            border: 1px solid var(--stroke);
         }
         .timestamp {
             font-size: 0.75rem;
             opacity: 0.7;
-            margin-top: 5px;
+            margin-top: 6px;
         }
         .user-message .timestamp { text-align: right; }
         .knowledge-badge {
-            background-color: #28a745;
+            background-color: #0f766e;
             color: white;
-            padding: 2px 8px;
-            border-radius: 12px;
+            padding: 4px 10px;
+            border-radius: 999px;
             font-size: 0.8rem;
             display: inline-block;
             margin-bottom: 10px;
         }
         .example-questions {
-            background-color: #f8f9fa;
-            border-radius: 8px;
-            padding: 15px;
-            margin-top: 30px;
+            background-color: #f8fafc;
+            border-radius: 16px;
+            padding: 16px;
+            margin-top: 26px;
+            border: 1px solid var(--stroke);
         }
         .example-question {
             cursor: pointer;
-            padding: 8px 15px;
-            margin: 5px 0;
+            padding: 8px 14px;
+            margin: 6px 0;
             background-color: white;
-            border-radius: 20px;
-            border: 1px solid #dee2e6;
-            transition: all 0.3s;
+            border-radius: 999px;
+            border: 1px solid var(--stroke);
+            transition: all 0.2s;
         }
         .example-question:hover {
-            background-color: #007bff;
+            background-color: #0ea5a4;
             color: white;
-            border-color: #007bff;
+            border-color: #0ea5a4;
+        }
+        .btn-brand {
+            background: var(--brand);
+            color: white;
+            border: none;
+            border-radius: 999px;
+            padding: 10px 18px;
+        }
+        .btn-brand:hover { background: #0f766e; color: white; }
+        .btn-ghost {
+            border: 1px solid var(--stroke);
+            border-radius: 999px;
+            padding: 10px 18px;
         }
     </style>
 </head>
 <body>
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+<nav class="navbar navbar-expand-lg glass-nav sticky-top">
     <div class="container">
-        <a class="navbar-brand" href="/">🤖 ИИ-помощник</a>
+        <a class="navbar-brand nav-brand" href="/">ИИ‑помощник</a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav ms-auto">
-                <li class="nav-item">
-                    <a class="nav-link" href="/">Главная</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/generate-test">Генератор тестов</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/analyze-code">Анализатор кода</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link active" href="/ask">База знаний</a>
-                </li>
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+                <li class="nav-item"><a class="nav-link" href="/generate-test">Тесты</a></li>
+                <li class="nav-item"><a class="nav-link" href="/generate-lecture">Лекции</a></li>
+                <li class="nav-item"><a class="nav-link" href="/analyze-code">Код</a></li>
+                <li class="nav-item"><a class="nav-link active" href="/ask">База знаний</a></li>
+                <li class="nav-item"><a class="nav-link" href="/admin">Админ</a></li>
             </ul>
         </div>
     </div>
 </nav>
 
-<div class="container mt-5">
+<div class="container my-5">
     <div class="row">
         <div class="col-lg-8 mx-auto">
-            <div class="card">
-                <div class="card-header bg-primary text-white">
-                    <h2 class="h5 mb-0">📚 База знаний кафедры</h2>
+            <div class="page-card">
+                <h2 class="h4 mb-3">База знаний кафедры</h2>
+                <div class="text-center mb-4">
+                    <span class="knowledge-badge">RAG — Retrieval Augmented Generation</span>
+                    <p class="text-muted mt-2">Задайте вопрос, и я найду ответ в документах кафедры.</p>
                 </div>
-                <div class="card-body">
-                    <div class="text-center mb-4">
-                        <span class="knowledge-badge">RAG - Retrieval Augmented Generation</span>
-                        <p class="text-muted mt-2">
-                            Задайте вопрос, и я найду ответ в документах кафедры
-                        </p>
+
+                <form action="/ask" method="post" id="askForm">
+                    <div class="mb-3">
+                        <label for="question" class="form-label">Ваш вопрос</label>
+                        <textarea class="form-control" id="question" name="question"
+                                  rows="3" required placeholder="Например: Какие требования к отчету по практике?"
+                                  th:text="${question}"></textarea>
                     </div>
-
-                    <!-- Форма вопроса -->
-                    <form action="/ask" method="post" id="askForm">
-                        <div class="mb-3">
-                            <label for="question" class="form-label">Ваш вопрос</label>
-                            <textarea class="form-control" id="question" name="question"
-                                      rows="3" required placeholder="Например: Какие требования к отчету по практике?">${question}</textarea>
-                        </div>
-                        <div class="d-flex gap-2">
-                            <button type="submit" class="btn btn-primary flex-grow-1" id="submitBtn">
-                                Спросить
-                            </button>
-                            <a href="/" class="btn btn-outline-secondary">Назад</a>
-                        </div>
-                    </form>
-
-                    <!-- Индикатор загрузки -->
-                    <div class="text-center mt-4" id="loading" style="display: none;">
-                        <div class="spinner-border text-primary" role="status">
-                            <span class="visually-hidden">Загрузка...</span>
-                        </div>
-                        <p class="mt-2 text-muted">Ищу ответ в базе знаний...</p>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-brand flex-grow-1" id="submitBtn">Спросить</button>
+                        <a href="/" class="btn btn-ghost">Назад</a>
                     </div>
+                </form>
 
-                    <!-- Ответ -->
-                    <div th:if="${answer}" class="mt-4">
-                        <div class="chat-container">
-                            <!-- Вопрос пользователя -->
-                            <div class="message user-message">
-                                <div th:text="${question}"></div>
-                                <div class="timestamp">Вы</div>
-                            </div>
+                <div class="text-center mt-4" id="loading" style="display: none;">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Загрузка...</span>
+                    </div>
+                    <p class="mt-2 text-muted">Ищу ответ в базе знаний...</p>
+                </div>
 
-                            <!-- Ответ бота -->
-                            <div class="message bot-message">
-                                <div th:text="${answer}" style="white-space: pre-wrap;"></div>
-                                <div class="timestamp">ИИ-помощник</div>
+                <div th:if="${answer}" class="mt-4">
+                    <div class="message user-message">
+                        <div th:text="${question}"></div>
+                        <div class="timestamp">Вы</div>
+                    </div>
+                    <div class="message bot-message">
+                        <div th:text="${answer}" style="white-space: pre-wrap;"></div>
+                        <div class="timestamp">ИИ‑помощник</div>
+                    </div>
+                </div>
+
+                <div class="example-questions">
+                    <h6 class="mb-3">Примеры вопросов</h6>
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <div class="example-question" onclick="setQuestion('Где находится кафедра ИКТ?')">
+                                Где находится кафедра ИКТ?
                             </div>
                         </div>
-                    </div>
-
-                    <!-- Примеры вопросов -->
-                    <div class="example-questions">
-                        <h6 class="mb-3">Примеры вопросов:</h6>
-                        <div class="row g-2">
-                            <div class="col-md-6">
-                                <div class="example-question" onclick="setQuestion('Где находится кафедра ИКТ?')">
-                                    📍 Где находится кафедра ИКТ?
-                                </div>
+                        <div class="col-md-6">
+                            <div class="example-question" onclick="setQuestion('Кто заведующий кафедрой?')">
+                                Кто заведующий кафедрой?
                             </div>
-                            <div class="col-md-6">
-                                <div class="example-question" onclick="setQuestion('Кто заведующий кафедрой?')">
-                                    👤 Кто заведующий кафедрой?
-                                </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="example-question" onclick="setQuestion('Когда сдавать отчет по практике?')">
+                                Когда сдавать отчет по практике?
                             </div>
-                            <div class="col-md-6">
-                                <div class="example-question" onclick="setQuestion('Когда сдавать отчет по практике?')">
-                                    📅 Когда сдавать отчет по практике?
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="example-question" onclick="setQuestion('Какие дисциплины ведет кафедра ИКТ?')">
-                                    📖 Какие дисциплины ведет кафедра?
-                                </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="example-question" onclick="setQuestion('Какие дисциплины ведет кафедра?')">
+                                Какие дисциплины ведет кафедра?
                             </div>
                         </div>
                     </div>
@@ -183,7 +209,7 @@
         document.getElementById('question').value = question;
     }
 
-    document.getElementById('askForm').addEventListener('submit', function(e) {
+    document.getElementById('askForm').addEventListener('submit', function() {
         document.getElementById('submitBtn').disabled = true;
         document.getElementById('submitBtn').innerHTML = 'Поиск...';
         document.getElementById('loading').style.display = 'block';

@@ -1,191 +1,222 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Анализатор кода - ИИ-помощник</title>
+    <title>Анализатор кода</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
+        :root {
+            --bg: #f3f0ea;
+            --ink: #0f172a;
+            --muted: #64748b;
+            --brand: #0ea5a4;
+            --accent: #f97316;
+            --card: #ffffff;
+            --stroke: #e2e8f0;
+            --shadow: 0 20px 50px rgba(15, 23, 42, 0.12);
+        }
+        body {
+            font-family: "Source Serif 4", serif;
+            color: var(--ink);
+            background:
+                radial-gradient(1200px 600px at 10% -10%, #e0f2fe 0%, transparent 60%),
+                radial-gradient(900px 500px at 100% 0%, #ffe4e6 0%, transparent 55%),
+                radial-gradient(700px 400px at 20% 80%, #fef3c7 0%, transparent 55%),
+                var(--bg);
+        }
+        h1, h2, h3, h4, h5, h6, .nav-brand {
+            font-family: "Sora", sans-serif;
+        }
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.7);
+        }
+        .nav-brand { font-weight: 700; letter-spacing: -0.02em; }
+        .page-card {
+            background: var(--card);
+            border: 1px solid var(--stroke);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+        }
         .score-badge {
             font-size: 2rem;
             font-weight: bold;
-            width: 80px;
-            height: 80px;
-            line-height: 80px;
+            width: 82px;
+            height: 82px;
+            line-height: 82px;
             text-align: center;
             border-radius: 50%;
             margin: 0 auto;
         }
-        .score-excellent { background-color: #28a745; color: white; }
-        .score-good { background-color: #17a2b8; color: white; }
-        .score-average { background-color: #ffc107; color: black; }
-        .score-poor { background-color: #dc3545; color: white; }
-
+        .score-excellent { background-color: #16a34a; color: white; }
+        .score-good { background-color: #0ea5e9; color: white; }
+        .score-average { background-color: #f59e0b; color: white; }
+        .score-poor { background-color: #ef4444; color: white; }
         .issue-list {
             max-height: 300px;
             overflow-y: auto;
-            font-family: monospace;
+            font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
             font-size: 0.9rem;
         }
         .issue-item {
-            padding: 5px 10px;
-            border-bottom: 1px solid #eee;
+            padding: 6px 10px;
+            border-bottom: 1px solid #f1f5f9;
         }
-        .issue-item:last-child {
-            border-bottom: none;
-        }
-        .issue-syntax { border-left: 4px solid #dc3545; }
-        .issue-style { border-left: 4px solid #ffc107; }
-        .issue-info { border-left: 4px solid #17a2b8; }
-
+        .issue-item:last-child { border-bottom: none; }
+        .issue-syntax { border-left: 4px solid #ef4444; }
+        .issue-style { border-left: 4px solid #f59e0b; }
+        .issue-info { border-left: 4px solid #0ea5e9; }
         .recommendation-item {
-            padding: 8px;
-            margin: 5px 0;
-            background-color: #f8f9fa;
-            border-radius: 5px;
+            padding: 8px 10px;
+            margin: 6px 0;
+            background-color: #f8fafc;
+            border-radius: 10px;
+            border: 1px solid var(--stroke);
         }
+        .btn-brand {
+            background: var(--brand);
+            color: white;
+            border: none;
+            border-radius: 999px;
+            padding: 10px 18px;
+        }
+        .btn-brand:hover { background: #0f766e; color: white; }
+        .btn-ghost {
+            border: 1px solid var(--stroke);
+            border-radius: 999px;
+            padding: 10px 18px;
+        }
+        .table-sm td, .table-sm th { padding: 0.4rem; }
     </style>
 </head>
 <body>
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+<nav class="navbar navbar-expand-lg glass-nav sticky-top">
     <div class="container">
-        <a class="navbar-brand" href="/">🤖 ИИ-помощник</a>
+        <a class="navbar-brand nav-brand" href="/">ИИ‑помощник</a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav ms-auto">
-                <li class="nav-item">
-                    <a class="nav-link" href="/">Главная</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/generate-test">Генератор тестов</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link active" href="/analyze-code">Анализатор кода</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="/ask">База знаний</a>
-                </li>
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+                <li class="nav-item"><a class="nav-link" href="/generate-test">Тесты</a></li>
+                <li class="nav-item"><a class="nav-link" href="/generate-lecture">Лекции</a></li>
+                <li class="nav-item"><a class="nav-link active" href="/analyze-code">Код</a></li>
+                <li class="nav-item"><a class="nav-link" href="/ask">База знаний</a></li>
+                <li class="nav-item"><a class="nav-link" href="/admin">Админ</a></li>
             </ul>
         </div>
     </div>
 </nav>
 
-<div class="container mt-5">
+<div class="container my-5">
     <div class="row">
-        <div class="col-md-10 mx-auto">
-            <div class="card">
-                <div class="card-header bg-primary text-white">
-                    <h2 class="h5 mb-0">💻 Анализатор кода</h2>
-                </div>
-                <div class="card-body">
-                    <form action="/analyze-code" method="post" enctype="multipart/form-data">
-                        <div class="mb-3">
-                            <label for="file" class="form-label">Файл с кодом</label>
-                            <input type="file" class="form-control" id="file" name="file"
-                                   accept=".java,.py,.cpp,.c,.js,.txt" required>
-                            <div class="form-text">Поддерживаются файлы .java, .py, .cpp, .c, .js</div>
-                        </div>
+        <div class="col-lg-10 mx-auto">
+            <div class="page-card">
+                <h2 class="h4 mb-3">Анализатор кода</h2>
+                <p class="text-muted">Загрузите файл, чтобы получить оценку, ошибки и рекомендации.</p>
 
-                        <div class="mb-3">
-                            <label for="language" class="form-label">Язык программирования</label>
-                            <select class="form-select" id="language" name="language">
-                                <option value="java">Java</option>
-                                <option value="python">Python</option>
-                                <option value="cpp">C++</option>
-                                <option value="javascript">JavaScript</option>
-                            </select>
-                        </div>
+                <form action="/analyze-code" method="post" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="file" class="form-label">Файл с кодом</label>
+                        <input type="file" class="form-control" id="file" name="file"
+                               accept=".java,.py,.cpp,.c,.js,.txt" required>
+                        <div class="form-text">Поддерживаются .java, .py, .cpp, .c, .js, .txt</div>
+                    </div>
 
-                        <div class="d-flex gap-2">
-                            <button type="submit" class="btn btn-primary flex-grow-1">Анализировать</button>
-                            <a href="/" class="btn btn-outline-secondary">Назад</a>
-                        </div>
-                    </form>
+                    <div class="mb-3">
+                        <label for="language" class="form-label">Язык программирования</label>
+                        <select class="form-select" id="language" name="language">
+                            <option value="java">Java</option>
+                            <option value="python">Python</option>
+                            <option value="cpp">C++</option>
+                            <option value="javascript">JavaScript</option>
+                        </select>
+                    </div>
 
-                    <!-- Результаты анализа -->
-                    <div th:if="${result}" class="mt-5">
-                        <h3 class="h5 mb-3">Результаты анализа</h3>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-brand flex-grow-1">Анализировать</button>
+                        <a href="/" class="btn btn-ghost">Назад</a>
+                    </div>
+                </form>
 
-                        <div class="row mb-4">
-                            <div class="col-md-4 text-center">
-                                <div class="score-badge"
-                                     th:classappend="${result.score >= 8.5 ? 'score-excellent' :
-                                                           (result.score >= 7 ? 'score-good' :
-                                                           (result.score >= 5 ? 'score-average' : 'score-poor'))}">
-                                    <span th:text="${result.score}"></span>
-                                </div>
-                                <p class="mt-2">Общая оценка</p>
+                <div th:if="${result}" class="mt-5">
+                    <h3 class="h5 mb-3">Результаты анализа</h3>
+
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-4 text-center">
+                            <div class="score-badge"
+                                 th:classappend="${result.score >= 8.5 ? 'score-excellent' :
+                                                       (result.score >= 7 ? 'score-good' :
+                                                       (result.score >= 5 ? 'score-average' : 'score-poor'))}">
+                                <span th:text="${result.score}"></span>
                             </div>
-                            <div class="col-md-8">
-                                <table class="table table-sm">
-                                    <tr>
-                                        <th>Файл:</th>
-                                        <td th:text="${result.fileName}"></td>
-                                    </tr>
-                                    <tr>
-                                        <th>Язык:</th>
-                                        <td th:text="${result.language}"></td>
-                                    </tr>
-                                    <tr>
-                                        <th>Строк кода:</th>
-                                        <td th:text="${result.lineCount}"></td>
-                                    </tr>
-                                    <tr>
-                                        <th>Синтаксических ошибок:</th>
-                                        <td th:text="${result.syntaxIssues != null ? result.syntaxIssues.size() : 0}"></td>
-                                    </tr>
-                                    <tr>
-                                        <th>Нарушений стиля:</th>
-                                        <td th:text="${result.styleIssues != null ? result.styleIssues.size() : 0}"></td>
-                                    </tr>
-                                    <tr>
-                                        <th>Цикломатическая сложность:</th>
-                                        <td th:text="${result.complexityMetrics.cyclomaticComplexity}"></td>
-                                    </tr>
-                                </table>
-                            </div>
+                            <p class="mt-2">Общая оценка</p>
                         </div>
-
-                        <!-- Ошибки -->
-                        <div th:if="${result.syntaxIssues != null and !result.syntaxIssues.isEmpty()}" class="mb-4">
-                            <h4 class="h6 text-danger">⚠️ Синтаксические ошибки</h4>
-                            <div class="issue-list border rounded p-2">
-                                <div th:each="issue : ${result.syntaxIssues}"
-                                     class="issue-item issue-syntax">
-                                    Строка <span th:text="${issue.line}"></span>:
-                                    <span th:text="${issue.message}"></span>
-                                </div>
-                            </div>
+                        <div class="col-md-8">
+                            <table class="table table-sm">
+                                <tr>
+                                    <th>Файл:</th>
+                                    <td th:text="${result.fileName}"></td>
+                                </tr>
+                                <tr>
+                                    <th>Язык:</th>
+                                    <td th:text="${result.language}"></td>
+                                </tr>
+                                <tr>
+                                    <th>Строк кода:</th>
+                                    <td th:text="${result.lineCount}"></td>
+                                </tr>
+                                <tr>
+                                    <th>Синтаксических ошибок:</th>
+                                    <td th:text="${result.syntaxIssues != null ? result.syntaxIssues.size() : 0}"></td>
+                                </tr>
+                                <tr>
+                                    <th>Нарушений стиля:</th>
+                                    <td th:text="${result.styleIssues != null ? result.styleIssues.size() : 0}"></td>
+                                </tr>
+                                <tr>
+                                    <th>Цикломатическая сложность:</th>
+                                    <td th:text="${result.complexityMetrics.cyclomaticComplexity}"></td>
+                                </tr>
+                            </table>
                         </div>
+                    </div>
 
-                        <!-- Стиль -->
-                        <div th:if="${result.styleIssues != null and !result.styleIssues.isEmpty()}" class="mb-4">
-                            <h4 class="h6 text-warning">📝 Нарушения стиля</h4>
-                            <div class="issue-list border rounded p-2">
-                                <div th:each="issue : ${result.styleIssues}"
-                                     class="issue-item issue-style">
-                                    Строка <span th:text="${issue.line}"></span>:
-                                    <span th:text="${issue.message}"></span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Рекомендации -->
-                        <div th:if="${result.recommendations != null and !result.recommendations.isEmpty()}" class="mb-4">
-                            <h4 class="h6 text-info">💡 Рекомендации</h4>
-                            <div class="border rounded p-3">
-                                <div th:each="rec : ${result.recommendations}"
-                                     class="recommendation-item" th:text="${rec}">
-                                </div>
+                    <div th:if="${result.syntaxIssues != null and !result.syntaxIssues.isEmpty()}" class="mb-4">
+                        <h4 class="h6 text-danger">Синтаксические ошибки</h4>
+                        <div class="issue-list border rounded-4 p-2">
+                            <div th:each="issue : ${result.syntaxIssues}" class="issue-item issue-syntax">
+                                Строка <span th:text="${issue.line}"></span>:
+                                <span th:text="${issue.message}"></span>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Сообщение об ошибке -->
-                    <div th:if="${error}" class="alert alert-danger mt-4" th:text="${error}"></div>
+                    <div th:if="${result.styleIssues != null and !result.styleIssues.isEmpty()}" class="mb-4">
+                        <h4 class="h6 text-warning">Нарушения стиля</h4>
+                        <div class="issue-list border rounded-4 p-2">
+                            <div th:each="issue : ${result.styleIssues}" class="issue-item issue-style">
+                                Строка <span th:text="${issue.line}"></span>:
+                                <span th:text="${issue.message}"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div th:if="${result.recommendations != null and !result.recommendations.isEmpty()}" class="mb-4">
+                        <h4 class="h6 text-info">Рекомендации</h4>
+                        <div class="border rounded-4 p-3">
+                            <div th:each="rec : ${result.recommendations}" class="recommendation-item" th:text="${rec}"></div>
+                        </div>
+                    </div>
                 </div>
+
+                <div th:if="${error}" class="alert alert-danger mt-4" th:text="${error}"></div>
             </div>
         </div>
     </div>
